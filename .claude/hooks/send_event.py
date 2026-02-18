@@ -27,7 +27,7 @@ from datetime import datetime
 from utils.summarizer import generate_event_summary
 from utils.model_extractor import get_model_from_transcript
 
-def send_event_to_server(event_data, server_url='http://localhost:4000/events'):
+def send_event_to_server(event_data, server_url='http://api.observability.localhost:1355/events'):
     """Send event data to the observability server."""
     try:
         # Prepare the request
@@ -58,16 +58,19 @@ def send_event_to_server(event_data, server_url='http://localhost:4000/events'):
 def main():
     # Parse command line arguments
     parser = argparse.ArgumentParser(description='Send Claude Code hook events to observability server')
-    parser.add_argument('--source-app', required=True, help='Source application name')
+    parser.add_argument('--source-app', required=False, default=None, help='Source application name (auto-derived from CLAUDE_PROJECT_DIR if omitted)')
     parser.add_argument('--event-type', required=True, help='Hook event type (PreToolUse, PostToolUse, etc.)')
-    parser.add_argument('--server-url', default='http://localhost:4000/events', help='Server URL')
+    parser.add_argument('--server-url', default='http://api.observability.localhost:1355/events', help='Server URL')
     parser.add_argument('--add-chat', action='store_true', help='Include chat transcript if available')
     parser.add_argument('--summarize', action='store_true', help='Generate AI summary of the event')
-    
+
     args = parser.parse_args()
-    
+
+    if args.source_app is None:
+        project_dir = os.environ.get('CLAUDE_PROJECT_DIR', '')
+        args.source_app = os.path.basename(project_dir) if project_dir else 'unknown'
+
     try:
-        # Read hook data from stdin
         input_data = json.load(sys.stdin)
     except json.JSONDecodeError as e:
         print(f"Failed to parse JSON input: {e}", file=sys.stderr)

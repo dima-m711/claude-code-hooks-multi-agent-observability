@@ -103,7 +103,7 @@ async function sendResponseToAgent(
 
 // Create Bun server with HTTP and WebSocket support
 const server = Bun.serve({
-  port: parseInt(process.env.SERVER_PORT || '4000'),
+  port: parseInt(process.env.PORT || process.env.SERVER_PORT || '4000'),
   
   async fetch(req: Request) {
     const url = new URL(req.url);

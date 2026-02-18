@@ -5,7 +5,8 @@ import vue from '@vitejs/plugin-vue'
 export default defineConfig({
   plugins: [vue()],
   server: {
-    port: parseInt(process.env.VITE_PORT || '5173'),
-    strictPort: false, // Allow fallback to next available port if occupied
+    host: '127.0.0.1',
+    port: parseInt(process.env.PORT || process.env.VITE_PORT || '5173'),
+    strictPort: false,
   }
 })
